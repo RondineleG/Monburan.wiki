@@ -28,7 +28,7 @@ Também assinam o relatório do projeto Iurilene Sousa dos Santos e Matheus Henr
 | **Daily** | O acompanhamento diário é feito pelo quadro, ligado ao código (branches, PRs e commits). |
 | **Revisão e retrospectiva** | Ao fim de cada ciclo, com o que foi entregue (PRs concluídos e releases). |
 
-![Fluxo do board](https://raw.githubusercontent.com/RondineleG/Monburan/dev/docs/fluxogramas/fluxo-board.png)
+![Fluxo do board](https://raw.githubusercontent.com/RondineleG/Monburan/bd6035f665aaff1ead3b9668708008be69987e26/docs/fluxogramas/fluxo-board.png)
 
 ### Colunas do quadro
 
@@ -47,9 +47,11 @@ Campos personalizados: **Fase** e **Prioridade** (*Alta* / *Média* / *Baixa*).
 
 Código revisado em PR para a `dev`, testes aprovados, build sem erros e documentação atualizada. A promoção para a `main` exige as verificações completas (veja [CI/CD e fluxo de branches](CI-CD-e-fluxo-de-branches)).
 
-## Entregas desde a versão 1.5.0
+## Trabalho acumulado para a próxima promoção
 
-- Aplicativo 1.6.0: exclusão de conta pelo app, retorno à tela depois de sessão expirada e respeito às feature flags.
+As referências abaixo incluem funcionalidades na `dev` e correções em revisão. A entrega em produção depende da promoção; veja [Estado das entregas](Estado-das-entregas).
+
+- Aplicativo: exclusão de conta, retorno à tela depois de sessão expirada e estado das feature flags; o PR #107 corrige os canais externos de candidatura.
 - [Feature flags](Feature-flags) por grupo de acesso e papel de produto.
 - Sugestões moderadas de vagas, vagas externas e links públicos de currículo.
 - Endurecimento de segurança e infraestrutura (contêiner sem root, retenção das evidências, backup das evidências).

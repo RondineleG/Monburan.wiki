@@ -1,5 +1,7 @@
 **[Monburan](Home)**
 
+[Estado das entregas](Estado-das-entregas)
+
 **Produto**
 - [Produto e público](Produto-e-publico)
 - [Regras de negócio](Regras-de-negocio)

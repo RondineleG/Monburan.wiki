@@ -1,5 +1,7 @@
 # Produto e público
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 ## O problema
 
 Encontrar emprego e preencher uma vaga ainda são processos fragmentados na comunidade local. Candidatos acompanham vagas espalhadas em sites, murais e grupos de mensagens, sem saber se a oportunidade ainda está aberta. Pequenas e médias empresas recebem currículos por canais dispersos e não têm uma forma organizada de gerenciá-los.
@@ -17,7 +19,7 @@ Um **portal de vagas em português do Brasil**, com site e aplicativo Android co
 
 Para o candidato o uso é gratuito.
 
-![Fluxo de uso: candidato e empresa](https://raw.githubusercontent.com/RondineleG/Monburan/dev/docs/fluxogramas/fluxo-uso.png)
+![Fluxo de uso: candidato e empresa](https://raw.githubusercontent.com/RondineleG/Monburan/bd6035f665aaff1ead3b9668708008be69987e26/docs/fluxogramas/fluxo-uso.png)
 
 ## Quem usa
 
@@ -76,7 +78,7 @@ O site segue a preferência de tema da pessoa (claro ou escuro). Telas do **apli
 - **Aplicativo iOS distribuível:** existe o projeto e uma esteira que gera um `.ipa` sem assinatura, mas não há conta de desenvolvedor Apple.
 - **Telas de empresa no aplicativo.**
 - **Notificações push** e **chat em tempo real** (as notificações são consultadas sob demanda).
-- **Pagamento:** o "upgrade" de plano ativa o plano sem cobrança. Não há integração com meio de pagamento.
+- **Pagamento:** não há integração com meio de pagamento. O PR #107 recusa a contratação de planos pagos pelo próprio anunciante fora de Development, por padrão; o catálogo e os benefícios ainda precisam da definição comercial.
 - **Isolamento de dados por inquilino (*tenant*):** o campo existe nas entidades, mas a lógica multi-inquilino não foi implementada.
 
 Veja também [Pendências e roadmap](Pendencias-e-roadmap).

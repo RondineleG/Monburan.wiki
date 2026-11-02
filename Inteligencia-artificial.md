@@ -1,6 +1,8 @@
 # Inteligência artificial
 
-A IA é **opcional e controlada**: só entra quando há um provedor ativo com chave configurada, e nada é publicado nem gravado sem decisão humana.
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
+A IA é **opcional e controlada**: só entra quando há um provedor ativo com chave configurada, a publicação de vagas exige decisão humana e sugestões de currículo não alteram o currículo automaticamente. O rascunho de vaga pode ser salvo para revisão.
 
 ## Onde a IA é usada
 
@@ -51,8 +53,12 @@ A IA só liga se houver um **provedor padrão ativo e a chave definida**.
 
 > O limite de uso é **global** (`Ai:MaxRequestsPerHour`), e não por plano: o plano só liga ou desliga o assistente de currículo. Os contadores ficam em memória, então com mais de uma instância cada uma conta por conta própria.
 
+## Rascunho e moderação concorrente
+
+No PR #107, `ExtractJobDraftUseCase` grava somente os campos do rascunho por `SaveAiDraftAsync`. Se outra pessoa aprovar ou rejeitar enquanto o provedor responde, a decisão e seu histórico são preservados. A moderação serializa decisões concorrentes no PostgreSQL e mantém estados finais encerrados.
+
 ## Privacidade
 
 - As imagens das sugestões podem ser analisadas por IA; o formulário público avisa isso e orienta a ocultar dados pessoais.
-- A política de privacidade cobre a coleta, o envio ao provedor e a retenção de 90 dias das imagens.
+- A política de privacidade cobre a coleta, o envio ao provedor e a retenção padrão de 90 dias para imagens de sugestões rejeitadas ou marcadas como duplicadas. A rotina não apaga automaticamente imagens de sugestões pendentes ou aprovadas.
 - **Pendente** (`docs/pre-prod.md`): verificar com o provedor escolhido a política de retenção e de treinamento sobre as imagens enviadas.

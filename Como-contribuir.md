@@ -50,7 +50,7 @@ dotnet test tests/Monburan.ApiTests
 
 - Mudou comportamento? **Escreva ou ajuste o teste.** Mudança em endpoint pede teste em `ApiTests`; mudança em regra de negócio, em `UnitTests`.
 - Mudou a API usada pelo aplicativo? Confira o teste de contrato (`MobileClientContractTests`).
-- Mudou uma tela do aplicativo? Os [testes de tela](Testes#testes-de-tela-do-aplicativo-appium) cobrem os fluxos principais.
+- Mudou uma tela do aplicativo? No PR #107, o harness valida os quatro canais externos sem MAUI: `dotnet run --project tests/ux-mobile-preview/ux-mobile-preview.csproj --configuration Release -- --verify-external-applications`. Os [testes de tela](Testes#testes-de-tela-do-aplicativo-appium) continuam cobrindo os fluxos no emulador.
 - Mudou o banco? Crie uma **migration** e confira o impacto em produção (as migrations rodam no boot). Veja [Modelo de dados](Modelo-de-dados).
 - Mexeu em tela do site? Respeite o design system (`DESIGN.md`): há testes de contraste e de tokens.
 
@@ -72,6 +72,12 @@ Rótulos usados: `feat`, `fix`, `chore`, `ci`, `test`, `docs`, `mobile`. As issu
 ```
 
 Cada issue tem rótulo e responsável. Mais em [Gestão e Scrum](Gestao-e-Scrum).
+
+## Atualizar a Wiki
+
+A Wiki é um repositório Git separado: `https://github.com/RondineleG/Monburan.wiki.git`. Suas páginas Markdown e o `_Sidebar.md` são publicados pela branch padrão dela, sem abrir PR para a `main` do código e sem disparar deploy do produto.
+
+Ao atualizar, confira links internos e imagens, mantenha o commit em português no padrão `docs(wiki): ...` e indique a referência do código. Não descreva um PR aberto como produção: atualize [Estado das entregas](Estado-das-entregas) com o commit, o CI e a situação de integração. A versão para download deve apontar para `releases/latest`.
 
 ## Ambiente
 

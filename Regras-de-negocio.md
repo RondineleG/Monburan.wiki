@@ -1,5 +1,7 @@
 # Regras de negócio
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 Conferidas no código (casos de uso em `src/Monburan.Core/UseCases`). Onde a documentação antiga diz outra coisa, vale o que está aqui.
 
 ## Perfis e permissões
@@ -12,7 +14,7 @@ Conferidas no código (casos de uso em `src/Monburan.Core/UseCases`). Onde a doc
 | **Admin** | papel `Admin` **e** 2FA | Moderar vagas, decidir sugestões, gerir contas, provedores de IA, auditoria, empresas e candidatos, feature flags. |
 | **Produto** | papel `Produto` e 2FA | Só `/admin/funcionalidades` (flags e grupos). |
 
-Não há papel de moderador separado: quem modera é o **Admin**. A administração é toda por telas Blazor, sem endpoints REST.
+Não há papel de moderador separado: quem modera é o **Admin**. A gestão administrativa usa telas Blazor, sem API REST de CRUD administrativo. O PR #107 acrescenta um endpoint HTTP autorizado para baixar as imagens privadas da moderação.
 
 ### Gestão de contas pela administração
 
@@ -43,8 +45,9 @@ Valores do código (`SeedData` e migrations):
 
 ### Upgrade e cancelamento
 
-- O upgrade é **só para empresas**: cancela a assinatura anterior e cria a nova como ativa na hora, numa transação (validade de 1 mês ou 1 ano; o Free não expira).
-- **Não há cobrança.** O pagamento é registrado como `manual_{método}` e não existe integração com meio de pagamento.
+- O upgrade é **só para empresas**. No PR #107, um plano com preço maior que zero só pode ser ativado pelo próprio anunciante se `Billing:SelfServicePaidPlans=true`; o padrão é `false` fora de Development. A regra vale no site e na API.
+- Enquanto não houver cobrança, a tela mostra “Em breve” para os planos pagos. Uma troca permitida cancela a assinatura anterior e cria a nova numa transação (validade de 1 mês ou 1 ano; o Free não expira).
+- **Não existe integração com meio de pagamento.** Em Development a contratação paga vem habilitada para demonstração e testes; o registro usa `manual_{método}`. Isso não representa confirmação de pagamento.
 - O cancelamento volta o plano ativo para Free.
 - O **candidato não tem fluxo de upgrade** no site nem na API; o plano dele só é aplicado pela administração.
 
@@ -63,7 +66,7 @@ Valores do código (`SeedData` e migrations):
 
 ### Vagas externas
 
-Vagas encontradas em outros sites. Não têm empresa (`AdvertiserId` nulo), indicam um canal de candidatura (endereço, WhatsApp, e-mail ou presencial) e **não recebem candidatura pela plataforma**. Só nascem da aprovação de uma sugestão.
+Vagas encontradas em outros sites. Não têm conta anunciante vinculada (`AdvertiserId` nulo); a empresa contratante fica em `CompanyName`. Elas indicam um canal de candidatura (endereço, WhatsApp, e-mail ou presencial) e **não recebem candidatura pela plataforma**. Só nascem da aprovação de uma sugestão.
 
 ## Sugestões de vagas
 
@@ -77,6 +80,10 @@ Qualquer visitante pode sugerir uma vaga encontrada fora, em `/sugerir-vaga`.
 6. **Retenção.** As imagens de sugestões rejeitadas ou duplicadas são apagadas após 90 dias; o registro e o hash ficam.
 
 O formulário avisa que as imagens podem ser analisadas por IA e que dados pessoais visíveis devem ser ocultados.
+
+No PR #107, quantidade, formato e tamanho são conferidos antes de transferir as imagens; o IP vem do prerender pelo estado persistido, e o identificador gravado usa HMAC-SHA256 com chave secreta. As evidências só são entregues ao administrador pelo endpoint autorizado, sem base64 no circuito.
+
+A gravação do rascunho altera somente os campos do rascunho: não desfaz decisões feitas enquanto o provedor respondia. Decisões concorrentes são serializadas pela linha da sugestão no PostgreSQL. A retenção é incremental durante o processo; depois de reiniciar, a primeira passada confere novamente o histórico vencido.
 
 ## Candidaturas
 
@@ -95,7 +102,8 @@ O formulário avisa que as imagens podem ser analisadas por IA e que dados pesso
   - validade opcional, futura e de até 1 ano;
   - o candidato escolhe os campos (nome, resumo, experiência, formação, habilidades, idiomas); **contato, identificador interno e o PDF original nunca saem**;
   - a revogação é imediata, e um link inexistente, revogado ou vencido responde com a mesma mensagem genérica;
-  - a página sai com `noindex`.
+  - a página sai com `noindex`;
+  - no PR #107, excluir o currículo ou a conta revoga os links. A consulta pública também recusa currículo ou candidato excluído, inclusive para links antigos ainda sem revogação registrada.
 
 ## Notificações e alertas
 
@@ -113,7 +121,7 @@ O formulário avisa que as imagens podem ser analisadas por IA e que dados pesso
 
 ## Exclusão de conta (LGPD)
 
-Disponível no site (`/conta/excluir-dados`) e no aplicativo. Exige a senha, apaga o usuário e **anonimiza** os perfis:
+Disponível no site (`/conta/excluir-dados`) e no aplicativo. Quando a conta tem senha, exige a confirmação. No PR #107, erros contam para o bloqueio do Identity (cinco falhas, 15 minutos); ambas as rotas entram também no limite por IP. A ordem é **anonimizar os perfis e revogar os links, depois apagar o usuário**:
 
 | | Candidato | Empresa |
 |---|---|---|
@@ -122,5 +130,6 @@ Disponível no site (`/conta/excluir-dados`) e no aplicativo. Exige a senha, apa
 | Telefone e dados pessoais | apagados | apagados (inclusive CPF/CNPJ) |
 | Currículos | resumo apagado e exclusão lógica | — |
 | Vagas | — | exclusão lógica |
+| Links públicos de currículo | revogados; consulta pública recusa os registros excluídos | — |
 
-**O que não é limpo:** as candidaturas permanecem, ligadas a um candidato anônimo; as experiências, a formação, as habilidades e os idiomas dos currículos permanecem nas tabelas filhas; o arquivo PDF original não é removido; endereço, notificações e links públicos não são tocados no código revisado. A exclusão é **lógica**, não física. Se a anonimização falhar depois de o usuário ser apagado, só há registro em log. A validação jurídica desse tratamento está pendente (veja [Pendências e roadmap](Pendencias-e-roadmap)).
+**O que não é limpo:** as candidaturas permanecem, ligadas a um candidato anônimo; as experiências, a formação, as habilidades e os idiomas dos currículos permanecem nas tabelas filhas; o arquivo PDF original não é removido; endereço e notificações não são removidos por esse fluxo. A exclusão dos perfis e currículos é **lógica**, não física; os links públicos são revogados. Se a anonimização falhar, a exclusão do usuário é interrompida e a pessoa pode tentar novamente. A anonimização e a exclusão do Identity são operações separadas; a ordem não equivale a uma transação única entre elas. A validação jurídica desse tratamento está pendente (veja [Pendências e roadmap](Pendencias-e-roadmap)).

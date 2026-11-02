@@ -1,5 +1,7 @@
 # API REST
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 A API é servida pelo mesmo projeto do site (`Monburan.Web`), na mesma origem: `https://monburan.com.br`. O aplicativo Android e qualquer cliente externo usam estes endpoints. Os arquivos ficam em `src/Monburan.Web/Endpoints/`.
 
 - **Swagger:** `/swagger` (somente em Development).
@@ -78,9 +80,9 @@ Todas exigem o perfil de **candidato**.
 | PUT | `/api/v1/notifications/mine/read-all` | Marca todas como lidas. | candidato ou anunciante |
 | PUT | `/api/v1/notifications/{id}/read` | Marca uma como lida. | candidato ou anunciante |
 | GET | `/api/v1/plans` | Planos (com a assinatura atual se for anunciante logado). | anônimo |
-| POST | `/api/v1/subscriptions/upgrade` | Troca de plano. | anunciante |
+| POST | `/api/v1/subscriptions/upgrade` | Troca de plano; no PR #107, plano com preço maior que zero é recusado se `Billing:SelfServicePaidPlans=false`. | anunciante |
 | POST | `/api/v1/subscriptions/cancel` | Cancela a assinatura. | anunciante |
-| POST | `/api/v1/account/delete` | **Exclui a conta**: confere a senha, apaga o usuário e anonimiza os perfis. Senha errada: 400 com erro em `password`. Sucesso: 204. | qualquer usuário autenticado |
+| POST | `/api/v1/account/delete` | **Exclui a conta**: confere a senha, anonimiza os perfis e revoga os links públicos antes de apagar o usuário. Senha errada: 400 com erro em `password`; a quinta falha e as tentativas durante o bloqueio retornam 429. Sucesso: 204. | qualquer usuário autenticado |
 | GET | `/api/v1/features` | Lista de [feature flags](Feature-flags) ligadas para quem chama. | anônimo (token opcional) |
 
 ## Fora de `/api`
@@ -90,6 +92,7 @@ Todas exigem o perfil de **candidato**.
 | `GET /robots.txt`, `GET /sitemap.xml` | SEO. |
 | `GET /health`, `/health/live` | Responde "Healthy" sem consultar o banco. |
 | `GET /health/ready` | JSON, com verificação do banco. |
+| `GET /admin/sugestoes/evidencias/{id:guid}` | No PR #107, entrega a imagem privada em fluxo. Exige a política `AdminOnly` da moderação; não é arquivo estático público. |
 
 ## Erros
 
@@ -102,10 +105,11 @@ Todos os erros vêm como `ProblemDetails`. Em 5xx o detalhe é genérico ("Algo 
 | 403 | Acesso negado | Perfil errado ou recurso de outra pessoa. |
 | 404 | Recurso não encontrado | Inclui vaga fora do ar para quem não é dono. |
 | 409 | Conflito | Por exemplo candidatura repetida, limite de alertas. |
-| 429 | Muitas requisições | [Limite de requisições](Autenticacao-e-seguranca#limite-de-requisições). Traz `Retry-After`. |
+| 429 | Muitas requisições | [Limite de requisições](Autenticacao-e-seguranca#limite-de-requisições), com `Retry-After` no limitador por IP. O bloqueio de senha na exclusão também retorna 429, sem esse cabeçalho. |
 
 ## Observações
 
+- As vagas externas trazem `PublicationType`, `ApplicationChannel`, `ApplicationUrl`, `ApplicationContact` e `ApplicationInstructions`. O cliente deve abrir o canal indicado; `POST /api/v1/applications` recusa candidatura interna a elas.
 - Nenhum endpoint usa hoje `RequireFeature`; o mecanismo existe e está descrito em [Feature flags](Feature-flags).
 - O aplicativo Android consome apenas os endpoints de **candidato**. Os de anunciante existem na API, mas não têm telas no app.
 - O documento do repositório `docs/API.md` traz exemplos de requisição; esta página lista as rotas conferidas no código.

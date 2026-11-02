@@ -1,5 +1,7 @@
 # Modelo de dados
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 Banco **PostgreSQL 16** com **Entity Framework Core 10** (`Npgsql`). O `DbContext` é o `ApplicationDbContext` (um `IdentityDbContext`), em `src/Monburan.Web/Data/`. Todo `DateTime` é gravado em UTC.
 
 ## Entidades
@@ -37,7 +39,7 @@ Todas herdam `BaseEntity` (id, auditoria, exclusão lógica `IsDeleted` e `Tenan
 
 | Entidade | Finalidade | Campos e relações principais |
 |---|---|---|
-| `JobSubmission` | Sugestão anônima | Título, empresa, local, descrição, fonte, e-mail de contato, situação, nota e autor da moderação, vaga criada, duplicidade, hash do remetente, rascunho de IA. |
+| `JobSubmission` | Sugestão anônima | Título, empresa, local, descrição, fonte, e-mail de contato, situação, nota e autor da moderação, vaga criada, duplicidade, hash do remetente (HMAC-SHA256 no PR #107), rascunho de IA. |
 | `JobSubmissionEvidence` | Imagem da sugestão | Nome, tipo, tamanho, SHA-256, chave de armazenamento. |
 | `JobSubmissionHistory` | Histórico de decisões | Situação, autor, nota. |
 
@@ -103,6 +105,8 @@ A **modalidade de trabalho não é enum**: são os textos `OnSite`, `Remote` e `
 | 17 | `FeatureFlagsEGruposDeAcesso` | Flags e grupos (cria `candidato-beta` e `recrutador-beta`). |
 
 > A migration 11 **aborta com erro claro** se já houver e-mails duplicados nas tabelas de candidatos ou empresas. Antes de aplicar em produção, o `docs/pre-prod.md` pede testar a migração sobre uma cópia do banco real.
+
+As correções do PR #107 não acrescentam migrations: revogam `ResumeShare` usando os campos existentes, conferem `Resume.IsDeleted` e `Candidate.IsDeleted` na leitura pública e serializam decisões com `FOR UPDATE` na linha de `JobSubmissions`. O rascunho atualiza apenas seus próprios campos.
 
 ## Dados iniciais (seed)
 

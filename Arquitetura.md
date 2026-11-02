@@ -1,6 +1,8 @@
 # Arquitetura
 
-![Arquitetura do Monburan](https://raw.githubusercontent.com/RondineleG/Monburan/dev/docs/fluxogramas/arquitetura.png)
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
+![Arquitetura do Monburan](https://raw.githubusercontent.com/RondineleG/Monburan/bd6035f665aaff1ead3b9668708008be69987e26/docs/fluxogramas/arquitetura.png)
 
 ## Visão geral
 
@@ -14,7 +16,7 @@ O Monburan é uma solução .NET 10 com **um host único** (`Monburan.Web`) que 
 | `src/Monburan.Mobile.Shared` | Rede e sessão do aplicativo: cliente HTTP tipado, renovação de token, estado das feature flags. | `Core` |
 | `src/Monburan.Mobile` | Aplicativo MAUI Blazor Hybrid (Android; iOS só em macOS). Telas próprias. | `Mobile.Shared` |
 
-O aplicativo **não acessa o banco**: usa o `Core` só para DTOs e enums e fala com a API por HTTP.
+O aplicativo **não acessa o banco**: usa o `Core` para DTOs, enums e a regra compartilhada de canal de candidatura (`JobChannel`) e fala com a API por HTTP.
 
 ## Padrão adotado
 
@@ -22,7 +24,7 @@ O aplicativo **não acessa o banco**: usa o `Core` só para DTOs e enums e fala 
 
 | Peça | Como é |
 |---|---|
-| **Caso de uso** | Classe com `ExecuteAsync(request)` que devolve `RequestResult<T>` (interface `IUseCase<TRequest,TResponse>`). Registrada uma a uma como `Scoped` no `Program.cs`, sem varredura automática. Endpoints e páginas injetam o caso de uso concreto. São 75 classes em `Core/UseCases`, agrupadas por tema. |
+| **Caso de uso** | Classe com `ExecuteAsync(request)` que devolve `RequestResult<T>` (interface `IUseCase<TRequest,TResponse>`). Registrada uma a uma como `Scoped` no `Program.cs`, sem varredura automática. Endpoints e páginas injetam o caso de uso concreto. São 74 classes de casos de uso (`*UseCase`, sem DTOs auxiliares) em `Core/UseCases`, agrupadas por tema. |
 | **Resultado** | `RequestResult` com um status (`EResultStatus`): `Success`, `HasValidation`, `HasError`, `EntityNotFound`, `EntityHasError`, `EntityAlreadyExists`, `DomainError`, `NoContent`. Não há exceção para regra de negócio. |
 | **Resposta HTTP** | `ResultMapper` converte o status em `ProblemDetails`: não encontrado → 404, já existe → 409, erro de domínio ou geral → 400, validação → 400 com `errors`, `NoContent` → 204. |
 | **Repositório** | `IBaseRepository<T>` (criar, atualizar, excluir, obter, listar paginado) mais interfaces específicas (`IJobRepository`, `IApplicationRepository`...). |
@@ -45,7 +47,7 @@ O aplicativo **não acessa o banco**: usa o `Core` só para DTOs e enums e fala 
 | Serviço | O que faz |
 |---|---|
 | `JobExpirationBackgroundService` | A cada hora marca as vagas vencidas como `Expired` e notifica a empresa. |
-| `EvidenceRetentionBackgroundService` | Uma vez por dia apaga as imagens de sugestões rejeitadas ou duplicadas com mais de 90 dias (configurável). |
+| `EvidenceRetentionBackgroundService` | Uma vez por dia apaga as imagens de sugestões rejeitadas ou duplicadas com mais de 90 dias (configurável); no PR #107, acompanha o intervalo já processado em memória. |
 
 ## Identidade e perfis
 
@@ -66,6 +68,8 @@ O ASP.NET Core Identity guarda as contas no esquema `Identity` (`ApplicationUser
 ## Decisões que valem saber
 
 - **A moderação de vagas é posterior à publicação**: a vaga de empresa fica ativa na hora, e a administração pode ocultá-la ou reprová-la depois. Veja [Regras de negócio](Regras-de-negocio).
-- **A administração é toda Blazor**: não há endpoints REST de administração.
+- **A gestão administrativa é Blazor**. No PR #107, o endpoint HTTP `GET /admin/sugestoes/evidencias/{id:guid}` entrega as imagens privadas sob `AdminOnly`, sem transformá-las em arquivos públicos.
+- **Rascunho e decisão têm gravações separadas**: o rascunho não pode sobrescrever a moderação; decisões da mesma sugestão são serializadas no PostgreSQL, sem migration adicional.
+- **Links públicos verificam o dono e o currículo**: exclusão lógica impede a resposta pública e o fluxo de exclusão revoga os links.
 - **O aplicativo cobre só o candidato**, e fica atrás da mesma API do site.
 - **Funcionalidades novas entram desligadas**, atrás de [feature flag](Feature-flags).

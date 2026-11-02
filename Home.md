@@ -8,7 +8,7 @@ O Monburan é um **site**, uma **API REST** e um **aplicativo Android** para anu
 |---|---|
 | **Site** | <https://monburan.com.br> |
 | **Código** | <https://github.com/RondineleG/Monburan> |
-| **Aplicativo Android** | [releases do GitHub](https://github.com/RondineleG/Monburan/releases) (última publicada: v1.5.0; o código está na 1.6.0) |
+| **Aplicativo Android** | [última versão publicada](https://github.com/RondineleG/Monburan/releases/latest) — APK assinado; [histórico de releases](https://github.com/RondineleG/Monburan/releases) |
 | **Quadro de gestão** | <https://github.com/users/RondineleG/projects/14> |
 | **Licença** | MIT |
 
@@ -18,6 +18,7 @@ O Monburan é um **site**, uma **API REST** e um **aplicativo Android** para anu
 
 | Quero... | Página |
 |---|---|
+| Conferir o que foi publicado, integrado ou está em revisão | [Estado das entregas](Estado-das-entregas) |
 | Entender o que o produto faz e para quem | [Produto e público](Produto-e-publico) |
 | Rodar o projeto na minha máquina | [Rodar localmente](Rodar-localmente) |
 | Entender como o código está organizado | [Arquitetura](Arquitetura) e [Modelo de dados](Modelo-de-dados) |
@@ -41,7 +42,7 @@ Contagens feitas no código da branch `dev` em 02/11/2026.
 |---|---|
 | Projetos de código | 5 (`Core`, `Web`, `Web.Client`, `Mobile`, `Mobile.Shared`) |
 | Entidades de domínio | 31 |
-| Casos de uso | 75 |
+| Classes de casos de uso (`*UseCase`, sem DTOs auxiliares) | 74 |
 | Telas do site (`@page`) | 71 |
 | Telas do aplicativo | 16 |
 | Migrations do banco | 17 |
@@ -58,7 +59,9 @@ Contagens feitas no código da branch `dev` em 02/11/2026.
 ## Estado atual
 
 - O site está em produção em <https://monburan.com.br>.
-- A versão **1.6.0** do aplicativo (exclusão de conta pelo app, feature flags, sessão expirada) está pronta na branch `dev` e será publicada quando a `dev` for promovida para a `main`.
+- As mudanças da `dev` aguardam a promoção no [PR #89](https://github.com/RondineleG/Monburan/pull/89).
+- As correções de segurança, moderação, canais externos no app e publicação do APK foram validadas no [PR #107](https://github.com/RondineleG/Monburan/pull/107), que ainda está aberto para a `dev`.
+- Código validado em PR não comprova deploy nem atualização do APK. Consulte [Estado das entregas](Estado-das-entregas) para as referências e evidências desta revisão.
 - Antes do lançamento público ainda há itens bloqueantes de operação. Veja [Pendências e roadmap](Pendencias-e-roadmap).
 
 > Esta wiki descreve o que existe no repositório. Quando ela e o código divergirem, vale o código, e vale abrir uma issue ou corrigir a página.

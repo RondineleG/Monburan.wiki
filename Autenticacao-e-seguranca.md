@@ -1,5 +1,7 @@
 # Autenticação e segurança
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 Esta página resume o que existe **de fato** no código e na infraestrutura. O documento detalhado do repositório (com o roteiro de restauração) é `docs/SEGURANCA.md`.
 
 ## Autenticação
@@ -54,7 +56,9 @@ Por IP (IPv6 por bloco /64), em memória (funciona com **uma** instância do app
 | Camada | Limite | Onde vale |
 |---|---|---|
 | Geral | 50 requisições/s por IP, rajada de 100 | Todas as rotas |
-| Autenticação | 20 por minuto por IP | `POST` em login, 2FA, código de recuperação, cadastro, esqueci a senha, reenviar confirmação, redefinir senha, e `/api/auth/login`, `/register`, `/refresh` e `/forgot-password` |
+| Autenticação | 20 por minuto por IP | `POST` em login, 2FA, código de recuperação, cadastro, esqueci a senha, reenviar confirmação, redefinir senha, e `/api/auth/login`, `/register`, `/refresh`, `/forgot-password`, `/conta/excluir-dados` e `/api/v1/account/delete` |
+
+O 429 do limitador por IP inclui `Retry-After`. No PR #107, a exclusão de conta também conta senhas incorretas no Identity: a quinta já retorna 429 e inicia o bloqueio de 15 minutos, inclusive para a senha correta. Esse 429 de bloqueio não define `Retry-After`.
 
 Os limites sobem para 1000 em Development. As sugestões públicas de vaga têm um limite próprio (veja [Regras de negócio](Regras-de-negocio)).
 
@@ -75,11 +79,12 @@ Os limites sobem para 1000 em Development. As sugestões públicas de vaga têm 
 
 | Tema | O que existe |
 |---|---|
-| Exclusão de conta | No site (`/conta/excluir-dados`) e no aplicativo (`POST /api/v1/account/delete`). Apaga o usuário e **anonimiza** perfil e currículos; as candidaturas ficam anônimas no histórico das empresas. |
+| Exclusão de conta | No site (`/conta/excluir-dados`) e no aplicativo (`POST /api/v1/account/delete`). No PR #107, **anonimiza** os perfis e revoga os links antes de apagar o usuário; se a anonimização falhar, interrompe a exclusão. As candidaturas ficam ligadas ao perfil anônimo no histórico das empresas. |
 | Exportação | `/conta/dados-pessoais` baixa os dados da pessoa. |
-| Imagens de sugestões | O serviço `EvidenceRetentionBackgroundService` apaga, uma vez por dia, as imagens de sugestões **rejeitadas ou duplicadas** com mais de 90 dias. O registro (nome, tamanho, hash) permanece para achar repetidas. |
-| Links públicos de currículo | O banco guarda só o **SHA-256** do token; resposta com `noindex`. O token sai **mascarado** dos logs do nginx e do app. |
-| Provedor de IA | O conteúdo só vai ao provedor quando a pessoa pede (e aceita) as sugestões. Veja [Inteligência artificial](Inteligencia-artificial). |
+| Imagens de sugestões | O serviço `EvidenceRetentionBackgroundService` apaga, uma vez por dia, as imagens de sugestões **rejeitadas ou duplicadas** com mais de 90 dias. O registro (nome, tamanho, hash) permanece para achar repetidas. No PR #107, a passagem é incremental em memória e as imagens são lidas em fluxo pelo endpoint `AdminOnly`. |
+| Links públicos de currículo | O banco guarda só o **SHA-256** do token; resposta com `noindex`. O token sai **mascarado** dos logs do nginx e do app. No PR #107, os links são revogados ao excluir currículo/conta e a consulta recusa perfis excluídos. |
+| Identificador de quem sugere | No PR #107, HMAC-SHA256 do IPv4 ou bloco IPv6 /64, com `Submissions:HashKey`; o IP não é gravado em claro na sugestão. Não confundir com o SHA-256 do token do currículo ou da imagem. |
+| Provedor de IA | Currículos exigem consentimento do candidato; imagens de sugestões podem ser enviadas pelo moderador após o aviso no formulário público. Veja [Inteligência artificial](Inteligencia-artificial). |
 
 > **Pendente:** a validação jurídica da política de retenção e do tratamento na exclusão de conta ainda não foi feita (`docs/pre-prod.md`).
 
@@ -95,7 +100,7 @@ Os limites sobem para 1000 em Development. As sugestões públicas de vaga têm 
 |---|---|
 | Segredos | Chaves de IA só em variáveis `AI_KEY_*` (arquivo `chmod 600`). O CI procura formatos conhecidos de chave nos arquivos versionados. |
 | Dependências | Dependabot semanal (NuGet, GitHub Actions, Docker). O CI falha com pacotes NuGet vulneráveis. |
-| Análise de código | CodeQL em C#, JavaScript/TypeScript e GitHub Actions. |
+| Análise de código | CodeQL em C#, JavaScript/TypeScript e GitHub Actions. No PR #107, a action do emulador Android está fixada por SHA de commit. |
 | Imagem | A imagem publicada leva SBOM e procedência. O contêiner roda **sem root**. |
 
 ## Fora de escopo hoje

@@ -1,5 +1,7 @@
 # Rodar localmente
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 ## Pré-requisitos
 
 | Item | Observação |
@@ -48,7 +50,8 @@ No PowerShell: `$env:APPLY_MIGRATIONS = "true"; dotnet run --project src/Monbura
 - **Seed de desenvolvimento:** dados iniciais (vagas, planos, usuários) e os provedores de IA conhecidos.
 - **Migrations:** só rodam com `APPLY_MIGRATIONS=true` (faz `MigrateAsync()` no boot). Sem isso o banco fica sem esquema.
 - **Massa de demonstração:** com `Seed:DemoData=true` e `Seed:DemoPassword` (12 empresas, 40 candidatos, 61 vagas, 120 candidaturas). Roda em qualquer ambiente **menos Production**. As contas ficam no domínio `demo.monburan.com.br`, que não recebe e-mail.
-- **Primeiro administrador:** vem de `ADMIN_EMAILS` (o e-mail precisa estar confirmado).
+- **Primeiro administrador:** vem de `Admin:Emails` (o e-mail precisa estar confirmado). No `dotnet run`, use `Admin__Emails`; `ADMIN_EMAILS` é o nome encaminhado pelo Compose.
+- **Planos pagos (PR #107):** a contratação é habilitada em Development para demonstração e testes; fora dele, é recusada por padrão.
 
 ## Com Docker
 
@@ -63,7 +66,7 @@ O script `docker-build.sh` (ou `docker-build.ps1`) embrulha o Compose:
 | `./docker-build.sh db` | Sobe só o banco. |
 | `./docker-build.sh clean` | Limpa contêineres e volumes. |
 
-> **Limitações conhecidas:** o script usa `docker-compose` (v1), e os arquivos `docker-compose.yml` e `docker-compose.dev.yml` **não definem `APPLY_MIGRATIONS`**. Sem essa variável o app sobe sem esquema de banco. O compose de produção da VPS (`infra/vps`) já define. O `.env.example` também não lista `ADMIN_EMAILS`, `REQUIRE_ADMIN_2FA` e `ALLOWED_HOSTS`.
+> **Limitações conhecidas:** o script usa `docker-compose` (v1), e os arquivos `docker-compose.yml` e `docker-compose.dev.yml` **não definem `APPLY_MIGRATIONS`**. Sem essa variável o app sobe sem esquema de banco. O compose de produção da VPS (`infra/vps`) já define. O `.env.example` lista `ADMIN_EMAILS`, `REQUIRE_ADMIN_2FA` e `ALLOWED_HOSTS` como opcionais comentadas; copiar o arquivo não as habilita.
 
 ## Aplicativo Android
 
@@ -87,6 +90,13 @@ Em **Debug** o app fala com `http://127.0.0.1:5095/`; em **Release** fala com `h
 dotnet test tests/Monburan.UnitTests
 dotnet test tests/Monburan.ApiTests
 dotnet test tests/Monburan.IntegrationTests     # precisa de Docker
+```
+
+No PR #107, as verificações rápidas abaixo dispensam MAUI, navegador, emulador e servidor:
+
+```bash
+dotnet run --project tests/ux-mobile-preview/ux-mobile-preview.csproj --configuration Release -- --verify-external-applications
+bash .github/scripts/tests/wait-for-server-deploy.sh
 ```
 
 Os testes E2E e os testes de tela do app exigem ambiente próprio. Veja [Testes](Testes).

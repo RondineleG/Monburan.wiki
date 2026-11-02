@@ -1,5 +1,7 @@
 # Site web
 
+> **Referência da revisão:** código validado no [PR #107](https://github.com/RondineleG/Monburan/pull/107), ainda aberto para a `dev`. Isso não confirma implantação. Veja [Estado das entregas](Estado-das-entregas).
+
 Site em **Blazor** (modos Server e WebAssembly), servido pelo projeto `Monburan.Web`. **Todas as páginas ficam em `src/Monburan.Web/Components`**; o projeto `Web.Client` não tem páginas. As rotas foram padronizadas em português, e as antigas em inglês (`/Account/*`) redirecionam com 301 (`LegacyRouteRedirects`).
 
 ## Páginas por área
