@@ -4,16 +4,16 @@ Retrato do que ainda falta, levantado da revisão do código e da documentação
 
 ## Issues abertas
 
-| # | Título | Marco | Responsável | Situação no código |
-|---|---|---|---|---|
-| [#24](https://github.com/RondineleG/Monburan/issues/24) | Middlewares de segurança e rate limit | Etapa 1 | RondineleG | Provavelmente pronta para fechar: os dois middlewares existem e têm testes (CSP, limite de requisições, cabeçalhos). |
-| [#3](https://github.com/RondineleG/Monburan/issues/3) | Testes E2E com Playwright no CI | Etapa 1 | RondineleG | Quase feita: o job `e2e` existe. Faltam o trace do Playwright como artefato e ajustar o tempo limite (30 min; a issue pede 15). |
-| [#1](https://github.com/RondineleG/Monburan/issues/1) | Substituir o secret scan improvisado | Etapa 1 | RondineleG | Parcial: o `super-linter` saiu e o job falha em vazamento, mas é um `git grep` próprio, sem `gitleaks`, sem varredura do histórico e sem relatório. |
-| [#8](https://github.com/RondineleG/Monburan/issues/8) | API do anunciante (Fase 2 do app) | Etapa 2 | RondineleG | Em grande parte feita (a API tem os endpoints, com `PUT` no status da candidatura em vez de `PATCH`). Falta o aplicativo usá-los e conferir cobertura e Swagger. |
-| [#6](https://github.com/RondineleG/Monburan/issues/6) | Notificações em tempo real (SignalR) | Etapa 2 | RondineleG | Pendente. |
-| [#9](https://github.com/RondineleG/Monburan/issues/9) | Cache nas listagens de vagas | Etapa 2 | (a atribuir) | Pendente. |
-| [#10](https://github.com/RondineleG/Monburan/issues/10) | OpenTelemetry | Etapa 2 | (a atribuir) | Pendente. |
-| [#12](https://github.com/RondineleG/Monburan/issues/12) | Documentação de arquitetura e guia de contribuição | Etapa 1 | Mariogoes45 | Esta wiki cobre grande parte do que a issue pede. |
+| # | Título | Responsável | Situação no código |
+|---|---|---|---|
+| [#24](https://github.com/RondineleG/Monburan/issues/24) | Middlewares de segurança e rate limit | RondineleG | Provavelmente pronta para fechar: os dois middlewares existem e têm testes (CSP, limite de requisições, cabeçalhos). |
+| [#3](https://github.com/RondineleG/Monburan/issues/3) | Testes E2E com Playwright no CI | RondineleG | Quase feita: o job `e2e` existe. Faltam o trace do Playwright como artefato e ajustar o tempo limite (30 min; a issue pede 15). |
+| [#1](https://github.com/RondineleG/Monburan/issues/1) | Substituir o secret scan improvisado | RondineleG | Parcial: o `super-linter` saiu e o job falha em vazamento, mas é um `git grep` próprio, sem `gitleaks`, sem varredura do histórico e sem relatório. |
+| [#8](https://github.com/RondineleG/Monburan/issues/8) | API do anunciante (Fase 2 do app) | RondineleG | Em grande parte feita (a API tem os endpoints, com `PUT` no status da candidatura em vez de `PATCH`). Falta o aplicativo usá-los e conferir cobertura e Swagger. |
+| [#6](https://github.com/RondineleG/Monburan/issues/6) | Notificações em tempo real (SignalR) | RondineleG | Pendente. |
+| [#9](https://github.com/RondineleG/Monburan/issues/9) | Cache nas listagens de vagas | (a atribuir) | Pendente. |
+| [#10](https://github.com/RondineleG/Monburan/issues/10) | OpenTelemetry | (a atribuir) | Pendente. |
+| [#12](https://github.com/RondineleG/Monburan/issues/12) | Documentação de arquitetura e guia de contribuição | Mariogoes45 | Esta wiki cobre grande parte do que a issue pede. |
 
 ## Antes do lançamento público
 
@@ -69,6 +69,6 @@ Do `docs/pre-prod.md` (42 itens bloqueantes em aberto em 29/10/2026). Os princip
 | **Cobertura** | Só o `Monburan.Core` entra; o percentual não está registrado. |
 | **Banco gerenciado** | Decisão provisória de manter na VPS; o plano está só na branch `infra/banco-gerenciado`. |
 
-## Ideias do backlog (Etapa 2)
+## Ideias do backlog
 
 Cache de listagens (#9), observabilidade com OpenTelemetry (#10), notificações em tempo real com SignalR (#6) e as telas de empresa no aplicativo (#8).

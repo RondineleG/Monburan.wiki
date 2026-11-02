@@ -30,7 +30,7 @@ O Monburan é um **site**, uma **API REST** e um **aplicativo Android** para anu
 | Entender o fluxo de branches, PRs e releases | [CI/CD e fluxo de branches](CI-CD-e-fluxo-de-branches) |
 | Operar o servidor de produção | [Produção e backup](Producao-e-backup) |
 | Contribuir com código | [Como contribuir](Como-contribuir) |
-| Ver a gestão do projeto (Scrum, board, etapas) | [Gestão e Scrum](Gestao-e-Scrum) |
+| Ver a gestão do projeto (Scrum e board) | [Gestão e Scrum](Gestao-e-Scrum) |
 | Saber o que ainda falta | [Pendências e roadmap](Pendencias-e-roadmap) |
 
 ## O projeto em números

@@ -84,7 +84,7 @@ O workflow `mobile-ui.yml` sobe PostgreSQL, a API com a massa de demonstração,
 - **A suíte ainda não é estável no emulador do CI.** Nas quatro execuções com os 24 testes passaram 22, 23, 23 e 22. O teste que falha muda a cada rodada. Nenhuma falha foi defeito de tela do aplicativo: foram partida a frio, WebView ou túnel perdidos e erros dos próprios testes (já corrigidos).
 - **Ponto em aberto:** logo depois de **reabrir o app**, a tela física mostra "Carregando…" enquanto o teste lê o painel já carregado. Precisa de checagem manual.
 - Os testes usam o APK **Debug**, não o Release assinado, e não rodam em aparelho físico.
-- O registro completo das execuções, com o teste que falhou em cada uma e as capturas de tela, está em `docs/evidencias/mobile-ui-etapa2.md` no repositório.
+- O registro completo das execuções, com o teste que falhou em cada uma e as capturas de tela, está na pasta `docs/evidencias/` do repositório.
 
 ## No CI
 

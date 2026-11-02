@@ -71,7 +71,7 @@ Rótulos usados: `feat`, `fix`, `chore`, `ci`, `test`, `docs`, `mobile`. As issu
 ## O que foi implementado  (ou "Critérios de aceite")
 ```
 
-Cada issue tem um **marco** (*Etapa 1* ou *Etapa 2*) e responsável. Mais em [Gestão e Scrum](Gestao-e-Scrum).
+Cada issue tem rótulo e responsável. Mais em [Gestão e Scrum](Gestao-e-Scrum).
 
 ## Ambiente
 
