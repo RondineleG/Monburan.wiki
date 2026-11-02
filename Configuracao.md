@@ -10,7 +10,7 @@ A aplicação lê configuração de `appsettings.json`, de variáveis de ambient
 | `ConnectionStrings__DefaultConnection` | Conexão com o PostgreSQL (execução fora do Docker). |
 | `DB_PASSWORD`, `DB_SERVER`, `DB_NAME`, `DB_USER` | Banco usado pelo Docker. |
 | `APPLY_MIGRATIONS` | `true` aplica as migrations no boot. Definido no compose de produção da VPS. |
-| `ADMIN_EMAILS` (`Admin__Emails`) | Quem vira administrador. Vale **só com o e-mail confirmado**. |
+| `ADMIN_EMAILS` (`Admin__Emails`) | Quem vira administrador, separados por vírgula ou ponto e vírgula. Vale **só com o e-mail confirmado**. |
 | `REQUIRE_ADMIN_2FA` | Exige 2FA dos administradores (padrão `true`; em Development `false`). Válvula de emergência: `false`. |
 | `ALLOWED_HOSTS` | Hosts aceitos, por exemplo `monburan.com.br;www.monburan.com.br;127.0.0.1`. |
 | `APP_PUBLIC_BASE_URL` (`App__PublicBaseUrl`) | Base dos links enviados por e-mail quando há proxy TLS na frente. |

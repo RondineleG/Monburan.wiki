@@ -16,18 +16,22 @@ git clone https://github.com/RondineleG/Monburan.git
 cd Monburan
 git switch dev
 
-# 1. Configuração: copie o modelo e preencha a chave do JWT
+# 1. Configuração do Compose: copie o modelo e preencha a chave do JWT
 cp .env.example .env
-openssl rand -base64 48        # cole o resultado em JWT_SIGNING_KEY no .env
+openssl rand -base64 48        # cole o resultado em JWT_SIGNING_KEY, dentro do .env
+# O banco do compose chama "monburan"; o appsettings.Development.json usa "monburan_dev".
+# Para alinhar, defina também DB_NAME=monburan_dev no .env.
 
 # 2. Banco de dados
 docker compose up -d postgres
 
-# 3. Aplicação (em Development o seed roda no boot)
+# 3. Aplicação (cria o esquema no boot; em Development o seed também roda)
 APPLY_MIGRATIONS=true dotnet run --project src/Monburan.Web
 ```
 
-> **Atenção, o `JWT_SIGNING_KEY` é obrigatório.** Ele vem vazio no `.env.example` e o `docker-compose.yml` o exige (`${JWT_SIGNING_KEY:?}`). O Docker Compose valida o arquivo inteiro, então **até `docker compose up -d postgres` falha** com *"required variable JWT_SIGNING_KEY is missing a value"* se você não o preencher. A aplicação também recusa subir sem a chave (mínimo de 32 bytes).
+No PowerShell: `$env:APPLY_MIGRATIONS = "true"; dotnet run --project src/Monburan.Web`.
+
+> **Atenção, o `JWT_SIGNING_KEY` é obrigatório no `.env`.** Ele vem vazio no `.env.example` e o `docker-compose.yml` o exige (`${JWT_SIGNING_KEY:?}`). O Docker Compose valida o arquivo inteiro, então **até `docker compose up -d postgres` falha** com *"required variable JWT_SIGNING_KEY is missing a value"* se você não o preencher. O `.env` é lido pelo Compose, **não pelo `dotnet run`**: em Development o `dotnet run` usa a chave de desenvolvimento do `appsettings.Development.json`. Em produção a aplicação recusa subir sem a chave (mínimo de 32 bytes).
 
 ### Endereços
 

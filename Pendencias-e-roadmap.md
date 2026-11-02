@@ -60,10 +60,10 @@ Do `docs/pre-prod.md` (42 itens bloqueantes em aberto em 29/10/2026). Os princip
 
 | Tema | Situação |
 |---|---|
-| **Primeiros passos no README** | O `docker compose up -d postgres` falha sem `JWT_SIGNING_KEY` preenchida no `.env`; o passo está incompleto. |
-| **Docker de desenvolvimento** | Os arquivos `docker-compose.yml` e `docker-compose.dev.yml` não definem `APPLY_MIGRATIONS`, então o app sobe sem esquema. O `.env.example` não lista `ADMIN_EMAILS`, `REQUIRE_ADMIN_2FA` e `ALLOWED_HOSTS`. |
-| **Documentos defasados** | Partes de `TEST_STRATEGY.md`, `docs/CI-CD.md`, `.github/workflows/README.md`, `docs/IA-PROVEDORES.md`, `docs/fluxo-projeto.md` e o README (versão do app) divergem do código. |
-| **Checklist de pré-produção** | Vários itens do `pre-prod.md` já estão resolvidos no código, mas os quadrados seguem vazios; o documento passa a enganar. |
+| **Primeiros passos no README** | Corrigido no [PR #103](https://github.com/RondineleG/Monburan/pull/103) (em revisão): o `docker compose up -d postgres` falhava sem `JWT_SIGNING_KEY` no `.env`. O passo a passo novo não foi validado de ponta a ponta (banco e app subindo). |
+| **Docker de desenvolvimento** | Os arquivos `docker-compose.yml` e `docker-compose.dev.yml` continuam **sem** `APPLY_MIGRATIONS`, então o app sobe sem esquema se a variável não for definida. O `.env.example` já documenta as variáveis opcionais (PR #103). |
+| **Documentos defasados** | `TEST_STRATEGY.md`, `docs/CI-CD.md`, `DOCKER.md`, `docs/API.md`, `docs/APP-MOBILE.md`, `docs/IA-PROVEDORES.md`, `docs/fluxo-projeto.md`, `docs/pre-prod.md` e o README foram atualizados no PR #103. Restam: as **imagens** `docs/fluxogramas/*.png` (o fluxo de uso ainda mostra a moderação antes da publicação) e a divergência entre `.github/workflows/README.md` e `docs/SEGURANCA.md` sobre exigir aprovação de revisão (depende das configurações reais do GitHub). |
+| **Checklist de pré-produção** | O PR #103 anotou nos itens já resolvidos no código (logs, health checks, contêiner sem root, rotas) que falta só confirmar no servidor. Os quadrados seguem vazios de propósito, até a validação no ambiente real. |
 | **Quadro de gestão** | Várias issues antigas continuam abertas mesmo com o trabalho entregue. |
 | **`HEALTHCHECK`** | O Dockerfile não define verificação de saúde (só o banco tem). |
 | **Cobertura** | Só o `Monburan.Core` entra; o percentual não está registrado. |

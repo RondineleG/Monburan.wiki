@@ -4,9 +4,9 @@ O projeto tem cinco projetos de teste na solução, do mais barato ao mais caro.
 
 | Camada | Projeto | Ferramentas | O que valida | Tamanho |
 |---|---|---|---|---|
-| **Unitários** | `Monburan.UnitTests` | xUnit, NSubstitute, FluentAssertions | Casos de uso, validações, regras de domínio, mapeadores, serviços, cliente e sessão do aplicativo, guardas de CSS e contraste, paridade de tokens com o app | 1.286 testes passando (medido em 29/10/2026) |
+| **Unitários** | `Monburan.UnitTests` | xUnit, NSubstitute, FluentAssertions | Casos de uso, validações, regras de domínio, mapeadores, serviços, cliente e sessão do aplicativo, guardas de CSS e contraste, paridade de tokens com o app | 1.286 testes passando (medido em 01/11/2026) |
 | **Integração** | `Monburan.IntegrationTests` | xUnit, Testcontainers (PostgreSQL 16 real) | Repositórios, migrations e serviços contra um banco de verdade | 57 |
-| **API** | `Monburan.ApiTests` | `WebApplicationFactory` com EF InMemory em Development | Os endpoints de ponta a ponta: login e renovação de token, vagas, candidaturas, arquivos, assinaturas, limites de requisição, CSP, feature flags, administração e o **contrato consumido pelo aplicativo** | 266 passando (29/10/2026) |
+| **API** | `Monburan.ApiTests` | `WebApplicationFactory` com EF InMemory em Development | Os endpoints de ponta a ponta: login e renovação de token, vagas, candidaturas, arquivos, assinaturas, limites de requisição, CSP, feature flags, administração e o **contrato consumido pelo aplicativo** | 266 passando (01/11/2026) |
 | **E2E do site** | `Monburan.E2ETests` | Playwright (Chromium) | Fluxos do site: público, candidato, empresa, administração, CSP e varredura de rotas | cerca de 99 |
 | **Telas do aplicativo** | `Monburan.MobileUiTests` | Appium 3 + UiAutomator2, xUnit | O aplicativo Android real, em emulador | 24 |
 
